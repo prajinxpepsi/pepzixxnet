@@ -10,6 +10,7 @@
     const root = document.documentElement;
     root.dataset.theme = settings.theme;
     root.dataset.compact = settings.compact ? "true" : "false";
+    root.dataset.showHints = settings.showHints === false ? "false" : "true";
     root.style.setProperty("--site-accent", accents[settings.accent] || accents.purple);
     root.style.setProperty("--site-accent-soft", (settings.accent === "blue" ? "#eaf1ff" : settings.accent === "teal" ? "#e5f7f5" : settings.accent === "pink" ? "#fceaf3" : settings.accent === "orange" ? "#fff1e4" : "#eeecff"));
     let style = document.getElementById("norcal-theme-styles");
@@ -40,6 +41,7 @@
       html[data-compact="true"] .main-card{padding:16px}
       html[data-compact="true"] .timer-zone{min-height:220px}
       html[data-compact="true"] .scramble-wrap{min-height:60px}
+      html[data-show-hints="false"] .timer-hint{display:none!important}
     `;
   }
   function save(settings) { localStorage.setItem(KEY, JSON.stringify(settings)); apply(settings); }
