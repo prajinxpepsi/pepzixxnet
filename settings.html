@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · NorCal Cubers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6fb;color:#172033}
+header{height:72px;background:#fff;border-bottom:1px solid #e5e9f1;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 900px)/2));gap:20px}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.6px;color:#172033;text-decoration:none}nav{display:flex;gap:22px;flex-wrap:wrap}nav a{font-size:13px;color:#748096;text-decoration:none}nav a.active{color:#6558e8}
+main{max-width:900px;margin:auto;padding:52px 22px 80px}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#6558e8;font-weight:800;margin:0 0 8px}h1{font-size:42px;letter-spacing:-1.8px;margin:0}.intro{color:#748096;font-size:14px;line-height:1.6;margin:10px 0 28px}
+.settings-card{background:#fff;border:1px solid #e5e9f1;border-radius:18px;padding:22px;margin-bottom:16px}.settings-card h2{font-size:16px;margin:0 0 5px}.desc{font-size:12px;color:#748096;margin:0 0 18px;line-height:1.5}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-top:1px solid #edf0f5}.setting-row:first-of-type{border-top:0}.setting-copy strong{display:block;font-size:13px}.setting-copy span{display:block;color:#748096;font-size:11px;margin-top:4px;line-height:1.5}
+select{min-width:160px;padding:10px 12px;border:1px solid #e5e9f1;border-radius:9px;background:white;color:#172033;font:inherit;font-size:12px}
+.theme-options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.theme-option{border:2px solid #e5e9f1;border-radius:12px;padding:10px;background:#fff;cursor:pointer;text-align:left}.theme-option[aria-pressed="true"]{border-color:var(--site-accent,#6558e8);box-shadow:0 0 0 2px #6558e822}.swatch{height:44px;border-radius:7px;margin-bottom:9px}.theme-option strong{font-size:12px}.theme-option span{display:block;font-size:10px;color:#748096;margin-top:3px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#6558e8}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.actions button{border:1px solid #e5e9f1;border-radius:9px;padding:10px 14px;background:#fff;color:#172033;font-weight:650;cursor:pointer}.actions .primary{background:#6558e8;color:#fff;border-color:#6558e8}.saved{font-size:12px;color:#16845b;min-height:18px}
+footer{max-width:900px;margin:auto;padding:20px 22px 35px;color:#99a1b0;font-size:12px}
+@media(max-width:600px){header{height:auto;padding:18px 20px;align-items:flex-start;flex-direction:column}main{padding:36px 15px 60px}h1{font-size:36px}.settings-card{padding:16px}.theme-options{grid-template-columns:repeat(2,1fr)}.setting-row{align-items:flex-start}.setting-row select{min-width:130px}}
+</style>
+<script src="theme.js"></script>
+</head>
+<body>
+<header><a class="logo" href="index.html">NorCal Cubers</a><nav><a href="timer.html">Timer</a><a href="comps.html">Comps</a><a href="tools.html">Tools</a><a href="settings.html" class="active">Settings</a></nav></header>
+<main>
+<p class="eyebrow">Make it yours</p><h1>Settings</h1><p class="intro">Customize how NorCal Cubers looks and how the timer behaves. Your preferences are saved in this browser.</p>
+<section class="settings-card">
+<h2>Appearance</h2><p class="desc">Choose a theme for the website. Changes preview instantly.</p>
+<div class="theme-options" id="themeOptions">
+<button class="theme-option" data-theme-choice="light" aria-pressed="false"><div class="swatch" style="background:linear-gradient(135deg,#fff 50%,#e9edf5 50%)"></div><strong>Light</strong><span>Clean and bright</span></button>
+<button class="theme-option" data-theme-choice="dark" aria-pressed="false"><div class="swatch" style="background:linear-gradient(135deg,#1b2535 50%,#111827 50%)"></div><strong>Dark</strong><span>Easy on the eyes</span></button>
+<button class="theme-option" data-theme-choice="midnight" aria-pressed="false"><div class="swatch" style="background:linear-gradient(135deg,#121a2d 50%,#090d1b 50%)"></div><strong>Midnight</strong><span>Deep navy colors</span></button>
+<button class="theme-option" data-theme-choice="pastel" aria-pressed="false"><div class="swatch" style="background:linear-gradient(135deg,#fffaff 50%,#f5f0ff 50%)"></div><strong>Pastel</strong><span>Soft lavender</span></button>
+</div>
+<div class="setting-row" style="margin-top:16px"><div class="setting-copy"><strong>Accent color</strong><span>Change buttons and highlights.</span></div><select id="accent"><option value="purple">Purple</option><option value="blue">Blue</option><option value="teal">Teal</option><option value="pink">Pink</option><option value="orange">Orange</option></select></div>
+</section>
+<section class="settings-card">
+<h2>Timer preferences</h2><p class="desc">Adjust the timer layout.</p>
+<div class="setting-row"><div class="setting-copy"><strong>Compact timer layout</strong><span>Use a shorter timer panel to fit more on screen.</span></div><input id="compact" type="checkbox"></div>
+<div class="setting-row"><div class="setting-copy"><strong>Show timer hints</strong><span>Keep the instructions below the timer visible.</span></div><input id="showHints" type="checkbox" checked></div>
+</section>
+<div class="actions"><button id="reset" type="button">Reset settings</button><span class="saved" id="saved" role="status">Settings are saved automatically.</span><a href="timer.html" style="font-size:13px;color:var(--site-accent,#6558e8);text-decoration:none">Back to timer →</a></div>
+</main>
+<footer>NorCal Cubers · settings are stored locally in this browser</footer>
+<script>
+(() => {
+ const api=window.NorCalSettings;
+ let settings=api.read();
+ const $=id=>document.getElementById(id);
+ function render(){
+   document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===settings.theme)));
+   $("accent").value=settings.accent;
+   $("compact").checked=!!settings.compact;
+   $("showHints").checked=settings.showHints!==false;
+ }
+ function update(){api.save(settings);render();$("saved").textContent="Saved!";setTimeout(()=>$("saved").textContent="Settings are saved automatically.",1600);}
+ document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>{settings.theme=b.dataset.themeChoice;update();}));
+ $("accent").addEventListener("change",e=>{settings.accent=e.target.value;update();});
+ $("compact").addEventListener("change",e=>{settings.compact=e.target.checked;update();});
+ $("showHints").addEventListener("change",e=>{settings.showHints=e.target.checked;update();});
+ $("reset").addEventListener("click",()=>{settings={theme:"light",accent:"purple",compact:false,showHints:true};update();});
+ render();
+})();
+</script>
+</body></html>
