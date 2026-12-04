@@ -39,6 +39,13 @@
     .link { color: #111; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
     .link:hover { text-decoration: underline; }
     .empty { text-align: center; }
+    .filters { display: grid; grid-template-columns: minmax(180px, 1.5fr) minmax(150px, 1fr) minmax(150px, 1fr); gap: 10px; margin: 18px 0; }
+    .filters input, .filters select { width: 100%; border: 1px solid #ddd; background: white; color: #222; border-radius: 9px; padding: 11px 12px; font-size: 13px; }
+    .filters input:focus, .filters select:focus { outline: 2px solid #b8a5ef; outline-offset: 1px; }
+    .event-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .event-tag { display: inline-block; border-radius: 999px; background: #f0edfa; color: #5b438d; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+    .results-count { color: #777; font-size: 12px; margin: 4px 0 14px; }
+    @media (max-width: 620px) { .filters { grid-template-columns: 1fr; } }
     footer { max-width: 1000px; margin: auto; padding: 30px 20px; color: #999; font-size: 13px; }
     @media (max-width: 620px) {
       header { align-items: flex-start; flex-direction: column; gap: 15px; }
@@ -70,6 +77,15 @@
       <button id="refresh" type="button">↻ Refresh competitions</button>
     </div>
     <p class="meta" id="updated">Loading competition data…</p>
+    <div class="filters" aria-label="Filter competitions">
+      <input id="search" type="search" placeholder="Search competition or city…" aria-label="Search competitions">
+      <select id="eventFilter" aria-label="Filter by event"><option value="">All events</option></select>
+      <select id="sortOrder" aria-label="Sort competitions">
+        <option value="date">Sort: soonest first</option>
+        <option value="name">Sort: name A–Z</option>
+      </select>
+    </div>
+    <p class="results-count" id="resultsCount"></p>
     <div id="message" role="status">Getting upcoming competitions from the WCA…</div>
     <section class="list" id="competitions" aria-live="polite"></section>
     <p class="meta">Competition listings are sourced from the WCA public API. That dataset is updated periodically, not continuously. Registration status is estimated from available public fields; the official WCA competition page is the source of truth for open spots, waitlists, fees, and registration requirements.</p>
@@ -86,6 +102,47 @@
     const message = document.getElementById("message");
     const updated = document.getElementById("updated");
     const refreshButton = document.getElementById("refresh");
+    const searchInput = document.getElementById("search");
+    const eventFilter = document.getElementById("eventFilter");
+    const sortOrder = document.getElementById("sortOrder");
+    const resultsCount = document.getElementById("resultsCount");
+    let allCompetitions = [];
+
+    const EVENT_NAMES = {
+      "333":"3×3", "222":"2×2", "444":"4×4", "555":"5×5", "666":"6×6", "777":"7×7",
+      "333bf":"3×3 Blindfolded", "333fm":"Fewest Moves", "333oh":"3×3 One-Handed",
+      "clock":"Clock", "minx":"Megaminx", "pyram":"Pyraminx", "skewb":"Skewb",
+      "sq1":"Square-1", "444bf":"4×4 Blindfolded", "555bf":"5×5 Blindfolded",
+      "333mbf":"3×3 Multi-Blind", "333ft":"3×3 With Feet"
+    };
+
+    function eventIds(c) {
+      const ids = Array.isArray(c.event_ids) ? c.event_ids : (Array.isArray(c.events) ? c.events.map(e => typeof e === "string" ? e : e.id).filter(Boolean) : []);
+      return [...new Set(ids.map(String))];
+    }
+
+    function populateEventFilter(competitions) {
+      const selected = eventFilter.value;
+      const ids = [...new Set(competitions.flatMap(eventIds))].sort((a,b) => (EVENT_NAMES[a] || a).localeCompare(EVENT_NAMES[b] || b));
+      eventFilter.innerHTML = '<option value="">All events</option>' + ids.map(id =>
+        '<option value="' + escapeHtml(id) + '">' + escapeHtml(EVENT_NAMES[id] || id) + '</option>'
+      ).join("");
+      if (ids.includes(selected)) eventFilter.value = selected;
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      const event = eventFilter.value;
+      const filtered = allCompetitions.filter(c => {
+        const searchable = [c.name, c.city, c.country_iso2].filter(Boolean).join(" ").toLowerCase();
+        return (!query || searchable.includes(query)) && (!event || eventIds(c).includes(event));
+      });
+      filtered.sort((a,b) => sortOrder.value === "name"
+        ? String(a.name || a.id).localeCompare(String(b.name || b.id))
+        : competitionDate(a.start_date) - competitionDate(b.start_date));
+      render(filtered);
+      resultsCount.textContent = "Showing " + filtered.length + " of " + allCompetitions.length + " competitions";
+    }
 
     function distanceMiles(a, b) {
       const rad = n => n * Math.PI / 180;
@@ -183,7 +240,9 @@
         node.innerHTML =
           '<div><h2>' + escapeHtml(c.name || c.id || "WCA Competition") + '</h2>' +
           '<p class="details">📅 ' + escapeHtml(date) + '<br>📍 ' + escapeHtml(place || "United States") +
-          (registration ? '<br>👥 ' + escapeHtml(registration) : "") + '</p></div>' +
+          (registration ? '<br>👥 ' + escapeHtml(registration) : "") + '</p>' +
+          (eventIds(c).length ? '<div class="event-tags">' + eventIds(c).map(id => '<span class="event-tag">' + escapeHtml(EVENT_NAMES[id] || id) + '</span>').join("") + '</div>' : '') +
+          '</div>' +
           '<div class="actions"><span class="status ' + statusClass + '">' + escapeHtml(status) + '</span>' +
           '<a class="link" href="' + WCA + id + '" target="_blank" rel="noopener noreferrer">View on WCA ↗</a></div>';
         list.appendChild(node);
@@ -223,7 +282,9 @@
           .filter(c => !c.cancelled_at && !c.cancelledAt)
           .sort((a, b) => competitionDate(a.start_date) - competitionDate(b.start_date));
 
-        render(nearby);
+        allCompetitions = nearby;
+        populateEventFilter(allCompetitions);
+        applyFilters();
         const now = new Date();
         updated.textContent = "Updated " + now.toLocaleString() + " · " + nearby.length + " competition" + (nearby.length === 1 ? "" : "s") + " found.";
       } catch (error) {
@@ -237,6 +298,9 @@
     }
 
     refreshButton.addEventListener("click", loadCompetitions);
+    searchInput.addEventListener("input", applyFilters);
+    eventFilter.addEventListener("change", applyFilters);
+    sortOrder.addEventListener("change", applyFilters);
     loadCompetitions();
   </script>
 </body>
