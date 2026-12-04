@@ -14,11 +14,12 @@ select{min-width:160px;padding:10px 12px;border:1px solid #e5e9f1;border-radius:
 input[type=checkbox]{width:18px;height:18px;accent-color:#6558e8}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.actions button{border:1px solid #e5e9f1;border-radius:9px;padding:10px 14px;background:#fff;color:#172033;font-weight:650;cursor:pointer}.actions .primary{background:#6558e8;color:#fff;border-color:#6558e8}.saved{font-size:12px;color:#16845b;min-height:18px}
 footer{max-width:900px;margin:auto;padding:20px 22px 35px;color:#99a1b0;font-size:12px}
 @media(max-width:600px){header{height:auto;padding:18px 20px;align-items:flex-start;flex-direction:column}main{padding:36px 15px 60px}h1{font-size:36px}.settings-card{padding:16px}.theme-options{grid-template-columns:repeat(2,1fr)}.setting-row{align-items:flex-start}.setting-row select{min-width:130px}}
+.settings-link{font-size:20px!important;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-width:24px}.settings-link span{display:block}
 </style>
 <script src="theme.js"></script>
 </head>
 <body>
-<header><a class="logo" href="index.html">NorCal Cubers</a><nav><a href="timer.html">Timer</a><a href="comps.html">Comps</a><a href="tools.html">Tools</a><a href="settings.html" class="active">Settings</a></nav></header>
+<header><a class="logo" href="index.html">NorCal Cubers</a><nav><a href="timer.html">Timer</a><a href="comps.html">Comps</a><a href="tools.html">Tools</a><a href="settings.html" class="settings-link active" aria-label="Settings" title="Settings"><span aria-hidden="true">⚙</span></a></nav></header>
 <main>
 <p class="eyebrow">Make it yours</p><h1>Settings</h1><p class="intro">Customize how NorCal Cubers looks and how the timer behaves. Your preferences are saved in this browser.</p>
 <section class="settings-card">
