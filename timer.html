@@ -1,12 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <!-- Redirects after 0 seconds -->
-    <meta http-equiv="refresh" content="0; url=https://cstimer.xyz">
-    <title>Redirecting...</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Practice your speedcubing solves with the NorCal Cubers timer.">
+  <title>Timer · NorCal Cubers</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #fafafa;
+      color: #111;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      max-width: 1100px;
+      margin: auto;
+      padding: 22px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      color: #111;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.5px;
+      text-decoration: none;
+    }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; }
+    nav a { color: #555; font-size: 14px; text-decoration: none; }
+    nav a:hover { color: #111; }
+    main { max-width: 1100px; margin: auto; padding: 42px 20px 70px; }
+    .heading { margin-bottom: 22px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #777;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 9px; font-size: clamp(36px, 6vw, 52px); letter-spacing: -2.5px; }
+    .intro { margin: 0; color: #666; font-size: 15px; line-height: 1.6; }
+    .timer-shell {
+      overflow: hidden;
+      width: 100%;
+      min-height: 650px;
+      height: min(78vh, 900px);
+      background: #fff;
+      border: 1px solid #e6e6e6;
+      border-radius: 15px;
+    }
+    .timer-frame { display: block; width: 100%; height: 100%; min-height: 650px; border: 0; background: #fff; }
+    .note { margin: 14px 2px 0; color: #888; font-size: 12px; line-height: 1.6; }
+    .note a { color: #555; }
+    footer { max-width: 1100px; margin: auto; padding: 24px 20px 32px; color: #999; font-size: 13px; }
+    @media (max-width: 650px) {
+      header { align-items: flex-start; flex-direction: column; }
+      main { padding-top: 28px; }
+      .timer-shell { height: 75vh; min-height: 600px; border-radius: 10px; }
+      .timer-frame { min-height: 600px; }
+    }
+  </style>
 </head>
 <body>
-    <p>If you are not redirected automatically, follow this <a href="https://cstimer.xyz">link to csTimer</a>.</p>
+  <header>
+    <a class="logo" href="index.html">NorCal Cubers</a>
+    <nav>
+      <a href="timer.html">Timer</a>
+      <a href="comps.html">Comps</a>
+      <a href="tools.html">Tools</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="heading">
+      <p class="eyebrow">Practice and improve</p>
+      <h1>Cube timer.</h1>
+      <p class="intro">Use the full csTimer experience right here on NorCal Cubers.</p>
+    </section>
+
+    <div class="timer-shell">
+      <iframe
+        class="timer-frame"
+        src="https://cstimer.net/"
+        title="csTimer speedcubing timer"
+        loading="eager"
+        allow="fullscreen; autoplay"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <p class="note">
+      Timer powered by <a href="https://cstimer.net/" target="_blank" rel="noopener noreferrer">csTimer</a>.
+      Solve history and settings are stored by csTimer in your browser. Some online backup or account features may behave differently when embedded on another website.
+    </p>
+  </main>
+
+  <footer>NorCal Cubers · just for fun</footer>
 </body>
 </html>
