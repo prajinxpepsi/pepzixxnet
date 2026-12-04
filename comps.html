@@ -62,10 +62,10 @@
   <main>
     <div class="eyebrow">Find your next comp</div>
     <h1>Upcoming competitions.</h1>
-    <p class="intro">WCA competitions within about 150 miles of Tracy, California. Check each WCA page for the official registration details before making plans.</p>
+    <p class="intro">Upcoming WCA competitions in Northern California. Check each WCA page for the official registration details before making plans.</p>
 
     <div class="toolbar">
-      <span class="scope">📍 Tracy, CA · 150-mile radius · United States</span>
+      <span class="scope">Northern California</span>
       <button id="refresh" type="button">↻ Refresh competitions</button>
     </div>
     <p class="meta" id="updated">Loading competition data…</p>
@@ -157,7 +157,7 @@
       list.innerHTML = "";
       if (!competitions.length) {
         message.classList.add("empty");
-        message.textContent = "No upcoming competitions with location coordinates were found within 150 miles. Try the official WCA competition list to check for newly announced events.";
+        message.textContent = "No upcoming competitions were found in this area. Try the official WCA competition list to check for newly announced events.";
         return;
       }
       message.hidden = true;
@@ -173,7 +173,7 @@
         const id = encodeURIComponent(c.id || "");
         node.innerHTML =
           '<div><h2>' + escapeHtml(c.name || c.id || "WCA Competition") + '</h2>' +
-          '<p class="details">📅 ' + escapeHtml(date) + '<br>📍 ' + escapeHtml(place || "United States") + ' · about ' + distance + ' miles away' +
+          '<p class="details">📅 ' + escapeHtml(date) + '<br>📍 ' + escapeHtml(place || "United States") + ' +
           (registration ? '<br>👥 ' + escapeHtml(registration) : "") + '</p></div>' +
           '<div class="actions"><span class="status ' + statusClass + '">' + escapeHtml(status) + '</span>' +
           '<a class="link" href="' + WCA + id + '" target="_blank" rel="noopener noreferrer">View on WCA ↗</a></div>';
