@@ -105,7 +105,7 @@
     // Parse their YYYY-MM-DD portion as a local calendar date to avoid UTC timezone shifts.
     function competitionDate(value) {
       if (!value) return null;
-      const match = String(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+      const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
       return dateValue(value);
     }
