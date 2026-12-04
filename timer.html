@@ -1,106 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Practice your speedcubing solves with the NorCal Cubers timer.">
-  <title>Timer · NorCal Cubers</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #fafafa;
-      color: #111;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      max-width: 1100px;
-      margin: auto;
-      padding: 22px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .logo {
-      color: #111;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -.5px;
-      text-decoration: none;
-    }
-    nav { display: flex; gap: 22px; flex-wrap: wrap; }
-    nav a { color: #555; font-size: 14px; text-decoration: none; }
-    nav a:hover { color: #111; }
-    main { max-width: 1100px; margin: auto; padding: 42px 20px 70px; }
-    .heading { margin-bottom: 22px; }
-    .eyebrow {
-      margin: 0 0 10px;
-      color: #777;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-    h1 { margin: 0 0 9px; font-size: clamp(36px, 6vw, 52px); letter-spacing: -2.5px; }
-    .intro { margin: 0; color: #666; font-size: 15px; line-height: 1.6; }
-    .timer-shell {
-      overflow: hidden;
-      width: 100%;
-      min-height: 650px;
-      height: min(78vh, 900px);
-      background: #fff;
-      border: 1px solid #e6e6e6;
-      border-radius: 15px;
-    }
-    .timer-frame { display: block; width: 100%; height: 100%; min-height: 650px; border: 0; background: #fff; }
-    .note { margin: 14px 2px 0; color: #888; font-size: 12px; line-height: 1.6; }
-    .note a { color: #555; }
-    footer { max-width: 1100px; margin: auto; padding: 24px 20px 32px; color: #999; font-size: 13px; }
-    @media (max-width: 650px) {
-      header { align-items: flex-start; flex-direction: column; }
-      main { padding-top: 28px; }
-      .timer-shell { height: 75vh; min-height: 600px; border-radius: 10px; }
-      .timer-frame { min-height: 600px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="NorCal Cubers speedcubing timer with csTimer scramble generation.">
+<title>Timer · NorCal Cubers</title>
+<style>
+:root{--bg:#f4f6fb;--ink:#172033;--muted:#748096;--line:#e5e9f1;--card:#fff;--accent:#6558e8;--accent-soft:#eeecff;--green:#16845b;--red:#c33e53}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1120px)/2));gap:20px}
+.logo{font-weight:800;letter-spacing:-.6px;font-size:20px;color:var(--ink);text-decoration:none}nav{display:flex;gap:24px}nav a{font-size:13px;color:var(--muted);text-decoration:none}nav a:hover,nav a.active{color:var(--accent)}
+main{max-width:1120px;margin:0 auto;padding:38px 22px 70px}.topline{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0 0 8px}h1{font-size:34px;letter-spacing:-1.5px;margin:0}.sub{font-size:13px;color:var(--muted);margin:8px 0 0}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}select,button{font:inherit;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:10px 13px;font-size:13px}select{min-width:130px}button{cursor:pointer;font-weight:650}button:hover{border-color:#c7c1ff}button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}.main-card,.side-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px rgba(27,39,75,.035)}
+.main-card{padding:24px}.scramble-wrap{min-height:82px;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 8px 18px}.scramble{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(16px,2.2vw,21px);line-height:1.8;letter-spacing:.2px;overflow-wrap:anywhere}.scramble.loading{color:var(--muted);font-family:inherit;font-size:14px}
+.timer-zone{border-radius:14px;background:#f8f9fd;border:1px solid #edf0f6;min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;touch-action:manipulation;outline:none;cursor:pointer;transition:background .12s,border-color .12s}.timer-zone:focus-visible{outline:3px solid #d8d3ff}.timer-value{font-variant-numeric:tabular-nums;font-size:clamp(76px,13vw,132px);font-weight:650;letter-spacing:-7px;line-height:1.1;color:#172033}.timer-hint{font-size:12px;color:var(--muted);margin-top:18px}.timer-zone.ready{background:#edfbf4;border-color:#bfe8d1}.timer-zone.ready .timer-value{color:var(--green)}.timer-zone.running{background:#fff}.timer-zone.running .timer-hint{color:var(--accent)}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{background:#fafbfe;border:1px solid var(--line);border-radius:12px;padding:13px 15px}.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:750}.stat-value{font-size:20px;font-weight:750;margin-top:5px;font-variant-numeric:tabular-nums}
+.scramble-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px}.scramble-actions .left,.scramble-actions .right{display:flex;gap:8px}
+.side-card{padding:18px}.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.side-head h2{font-size:15px;margin:0}.count{font-size:11px;color:var(--muted)}.solve-list{display:flex;flex-direction:column;gap:0;max-height:390px;overflow:auto}.solve{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f0f2f7;font-size:13px}.solve-num{color:#9aa3b3;font-size:11px}.solve-time{font-weight:700;font-variant-numeric:tabular-nums}.solve-actions{display:flex;gap:4px}.mini{padding:5px 7px;border-radius:7px;font-size:10px;color:var(--muted)}.empty{font-size:12px;color:var(--muted);line-height:1.6;padding:12px 0}.side-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px}.side-foot button{font-size:11px;padding:8px 9px}
+.status{font-size:11px;color:var(--muted);min-height:16px;margin-top:12px}.powered{font-size:11px;color:#99a1b0;text-align:center;margin-top:22px}.powered a{color:#777}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side-card{order:2}.solve-list{max-height:260px}}@media(max-width:560px){header{height:auto;padding:18px 20px;align-items:flex-start;flex-direction:column}nav{gap:18px}.topline{align-items:flex-start}main{padding:28px 14px 50px}.main-card{padding:14px}.timer-zone{min-height:250px}.timer-value{letter-spacing:-4px}.stat{padding:11px}.stat-value{font-size:17px}.scramble-actions{align-items:flex-start}.scramble-actions button{padding:9px 10px}}
+</style>
 </head>
 <body>
-  <header>
-    <a class="logo" href="index.html">NorCal Cubers</a>
-    <nav>
-      <a href="timer.html">Timer</a>
-      <a href="comps.html">Comps</a>
-      <a href="tools.html">Tools</a>
-      <a href="about.html">About</a>
-    </nav>
-  </header>
+<header>
+  <a class="logo" href="index.html">NorCal Cubers</a>
+  <nav><a href="timer.html" class="active">Timer</a><a href="comps.html">Comps</a><a href="tools.html">Tools</a><a href="about.html">About</a></nav>
+</header>
+<main>
+  <div class="topline">
+    <div><p class="eyebrow">Practice mode</p><h1>Cube timer</h1><p class="sub">Hold space, wait for green, then release to start.</p></div>
+    <div class="controls">
+      <select id="eventSelect" aria-label="Puzzle type">
+        <option value="333">3×3×3</option><option value="222so">2×2×2</option><option value="444wca">4×4×4</option><option value="555wca">5×5×5</option><option value="666wca">6×6×6</option><option value="777wca">7×7×7</option><option value="pyrso">Pyraminx</option><option value="skbso">Skewb</option><option value="clkwca">Clock</option><option value="mgmp">Megaminx</option><option value="sqrs">Square-1</option>
+      </select>
+      <button id="resetBtn" type="button">Reset session</button>
+    </div>
+  </div>
 
-  <main>
-    <section class="heading">
-      <p class="eyebrow">Practice and improve</p>
-      <h1>Cube timer.</h1>
-      <p class="intro">Use the full csTimer experience right here on NorCal Cubers.</p>
+  <div class="layout">
+    <section class="main-card">
+      <div class="scramble-wrap"><div id="scramble" class="scramble loading">Loading csTimer scramble generator…</div></div>
+      <div id="timerZone" class="timer-zone" role="button" tabindex="0" aria-label="Timer. Hold space or press and hold here to prepare, then release to start.">
+        <div id="timerValue" class="timer-value">0.00</div>
+        <div id="timerHint" class="timer-hint">Hold space or press and hold here</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-label">Current ao5</div><div class="stat-value" id="ao5">—</div></div>
+        <div class="stat"><div class="stat-label">Current ao12</div><div class="stat-value" id="ao12">—</div></div>
+        <div class="stat"><div class="stat-label">Best single</div><div class="stat-value" id="best">—</div></div>
+      </div>
+      <div class="scramble-actions">
+        <div class="left"><button id="prevScramble" type="button">← Previous</button><button id="nextScramble" type="button" class="primary">Next scramble →</button></div>
+        <div class="right"><button id="plusTwo" type="button" title="Add two seconds to latest solve">+2</button><button id="dnf" type="button" title="Mark latest solve as DNF">DNF</button></div>
+      </div>
+      <div id="status" class="status" role="status">Starting scramble engine…</div>
     </section>
 
-    <div class="timer-shell">
-      <iframe
-        class="timer-frame"
-        src="https://cstimer.net/"
-        title="csTimer speedcubing timer"
-        loading="eager"
-        allow="fullscreen; autoplay"
-        allowfullscreen>
-      </iframe>
-    </div>
-    <p class="note">
-      Timer powered by <a href="https://cstimer.net/" target="_blank" rel="noopener noreferrer">csTimer</a>.
-      Solve history and settings are stored by csTimer in your browser. Some online backup or account features may behave differently when embedded on another website.
-    </p>
-  </main>
+    <aside class="side-card">
+      <div class="side-head"><h2>Recent solves</h2><span class="count" id="solveCount">0 solves</span></div>
+      <div id="solveList" class="solve-list"><div class="empty">Your solves will appear here.</div></div>
+      <div class="side-foot"><button id="exportBtn" type="button">Export times</button><button id="clearBtn" type="button">Clear times</button></div>
+    </aside>
+  </div>
+  <p class="powered">Scrambles generated with <a href="https://github.com/cs0x7f/cstimer" target="_blank" rel="noopener noreferrer">csTimer open-source module</a> (GPL-3.0). Timer and session interface by NorCal Cubers.</p>
+</main>
 
-  <footer>NorCal Cubers · just for fun</footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const worker = new Worker("scramble-worker.js");
+  let requestId = 0;
+  const callbacks = new Map();
+  worker.onmessage = event => {
+    const [id, type, result] = event.data || [];
+    const callback = callbacks.get(id);
+    if (callback) { callbacks.delete(id); callback.resolve(result); }
+  };
+  worker.onerror = () => {
+    $("status").textContent = "Scramble generator could not load. Check your connection and refresh.";
+    $("scramble").textContent = "Scramble engine unavailable";
+  };
+  function workerCall(type, details) {
+    return new Promise((resolve, reject) => {
+      const id = ++requestId;
+      callbacks.set(id, {resolve, reject});
+      worker.postMessage([id, type, details]);
+      setTimeout(() => { if (callbacks.has(id)) { callbacks.delete(id); reject(new Error("Scramble request timed out")); } }, 15000);
+    });
+  }
+
+  const STORE = "norcal-cubers-timer-v1";
+  let solves = [];
+  try { solves = JSON.parse(localStorage.getItem(STORE) || "[]"); if (!Array.isArray(solves)) solves = []; } catch { solves = []; }
+  let scrambleHistory = [];
+  let scrambleIndex = -1;
+  let currentScramble = "";
+  let phase = "idle";
+  let holdTimeout = null;
+  let startAt = 0;
+  let raf = 0;
+  let touchHeld = false;
+  let currentEvent = $("eventSelect").value;
+
+  function save() { localStorage.setItem(STORE, JSON.stringify(solves)); }
+  function format(ms) {
+    if (ms === null || ms === undefined) return "DNF";
+    const centis = Math.floor(ms / 10);
+    const mins = Math.floor(centis / 6000);
+    const secs = Math.floor((centis % 6000) / 100);
+    const cs = centis % 100;
+    return mins ? mins + ":" + String(secs).padStart(2,"0") + "." + String(cs).padStart(2,"0") : secs + "." + String(cs).padStart(2,"0");
+  }
+  function effective(s) { return s.penalty === "DNF" ? null : s.ms + (s.penalty === "+2" ? 2000 : 0); }
+  function average(n) {
+    if (solves.length < n) return "—";
+    const group = solves.slice(0,n).map(effective);
+    if (group.filter(v => v === null).length > 1) return "DNF";
+    const sorted = group.slice().sort((a,b) => (a === null ? Infinity : a) - (b === null ? Infinity : b));
+    const trimmed = sorted.slice(1,-1);
+    if (trimmed.some(v => v === null)) return "DNF";
+    return format(trimmed.reduce((a,b) => a+b,0) / trimmed.length);
+  }
+  function renderStats() {
+    $("ao5").textContent = average(5);
+    $("ao12").textContent = average(12);
+    const valid = solves.map(effective).filter(v => v !== null);
+    $("best").textContent = valid.length ? format(Math.min(...valid)) : "—";
+    $("solveCount").textContent = solves.length + (solves.length === 1 ? " solve" : " solves");
+    const list = $("solveList");
+    if (!solves.length) { list.innerHTML = '<div class="empty">Your solves will appear here.</div>'; return; }
+    list.innerHTML = solves.slice(0,30).map((s,i) => {
+      const label = effective(s) === null ? "DNF" : format(effective(s));
+      const penalty = s.penalty ? '<span style="color:#b65b42;font-size:10px;margin-left:4px">'+s.penalty+'</span>' : "";
+      return '<div class="solve"><span class="solve-num">'+(solves.length-i)+'</span><span class="solve-time">'+label+penalty+'</span><span style="color:#9aa3b3;font-size:10px">'+new Date(s.date).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+'</span></div>';
+    }).join("");
+  }
+  async function newScramble() {
+    $("scramble").classList.add("loading");
+    $("scramble").textContent = "Generating scramble…";
+    try {
+      const result = await workerCall("scramble", [currentEvent]);
+      if (!result || typeof result !== "string") throw new Error("No scramble returned");
+      scrambleHistory = scrambleHistory.slice(0, scrambleIndex + 1);
+      scrambleHistory.push(result);
+      scrambleIndex = scrambleHistory.length - 1;
+      currentScramble = result;
+      $("scramble").textContent = result;
+      $("scramble").classList.remove("loading");
+      $("status").textContent = "Scramble ready · " + $("eventSelect").selectedOptions[0].text;
+    } catch (error) {
+      $("scramble").textContent = "Could not generate scramble";
+      $("status").textContent = error.message + ". Refresh the page to retry.";
+    }
+  }
+  function showHistoryScramble() {
+    if (scrambleIndex < 0 || !scrambleHistory[scrambleIndex]) return;
+    currentScramble = scrambleHistory[scrambleIndex];
+    $("scramble").textContent = currentScramble;
+  }
+  function displayTime() {
+    if (phase !== "running") return;
+    $("timerValue").textContent = format(performance.now() - startAt);
+    raf = requestAnimationFrame(displayTime);
+  }
+  function setPhase(next) {
+    phase = next;
+    const zone = $("timerZone");
+    zone.classList.toggle("ready", next === "ready");
+    zone.classList.toggle("running", next === "running");
+    const hints = {idle:"Hold space or press and hold here", holding:"Keep holding…",ready:"Release to start",running:"Press any key or tap to stop"};
+    $("timerHint").textContent = hints[next];
+    if (next === "idle") $("timerValue").textContent = "0.00";
+  }
+  function beginHold() {
+    if (phase !== "idle") return;
+    setPhase("holding");
+    holdTimeout = setTimeout(() => { if (phase === "holding") setPhase("ready"); }, 300);
+  }
+  function releaseHold() {
+    if (phase === "holding") { clearTimeout(holdTimeout); setPhase("idle"); return; }
+    if (phase === "ready") {
+      clearTimeout(holdTimeout);
+      startAt = performance.now();
+      setPhase("running");
+      displayTime();
+    }
+  }
+  function stopTimer() {
+    if (phase !== "running") return;
+    cancelAnimationFrame(raf);
+    const ms = Math.round(performance.now() - startAt);
+    solves.unshift({ms, penalty:null, date:new Date().toISOString(), scramble:currentScramble, event:currentEvent});
+    save(); renderStats(); setPhase("idle"); newScramble();
+  }
+  function keyDown(e) {
+    if (e.code === "Space" && !e.repeat && !e.target.closest("button,select,a,input,textarea")) {
+      e.preventDefault();
+      if (phase === "running") stopTimer(); else beginHold();
+    } else if (phase === "running" && !e.repeat && !["Shift","Control","Alt","Meta"].includes(e.key)) {
+      e.preventDefault(); stopTimer();
+    }
+  }
+  function keyUp(e) {
+    if (e.code === "Space") { e.preventDefault(); releaseHold(); }
+  }
+  document.addEventListener("keydown", keyDown);
+  document.addEventListener("keyup", keyUp);
+  $("timerZone").addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    touchHeld = true; $("timerZone").setPointerCapture?.(e.pointerId);
+    if (phase === "running") stopTimer(); else beginHold();
+  });
+  $("timerZone").addEventListener("pointerup", () => { if (touchHeld) { touchHeld = false; releaseHold(); } });
+  $("timerZone").addEventListener("pointercancel", () => { touchHeld = false; if (phase !== "running") { clearTimeout(holdTimeout); setPhase("idle"); } });
+  $("timerZone").addEventListener("keydown", e => { if (e.code === "Enter") { e.preventDefault(); if (phase === "running") stopTimer(); else beginHold(); } });
+  $("timerZone").addEventListener("keyup", e => { if (e.code === "Enter") releaseHold(); });
+  $("nextScramble").addEventListener("click", () => { if (phase !== "running") newScramble(); });
+  $("prevScramble").addEventListener("click", () => { if (scrambleIndex > 0) { scrambleIndex--; showHistoryScramble(); } });
+  $("eventSelect").addEventListener("change", () => {
+    if (phase === "running") return;
+    currentEvent = $("eventSelect").value;
+    scrambleHistory = []; scrambleIndex = -1; newScramble();
+  });
+  $("plusTwo").addEventListener("click", () => { if (solves.length) { solves[0].penalty = solves[0].penalty === "+2" ? null : "+2"; save(); renderStats(); } });
+  $("dnf").addEventListener("click", () => { if (solves.length) { solves[0].penalty = solves[0].penalty === "DNF" ? null : "DNF"; save(); renderStats(); } });
+  $("clearBtn").addEventListener("click", () => { if (confirm("Clear all saved solves for this timer?")) { solves=[]; save(); renderStats(); } });
+  $("resetBtn").addEventListener("click", () => { if (confirm("Reset this session and clear all saved solves?")) { solves=[]; save(); renderStats(); scrambleHistory=[]; scrambleIndex=-1; newScramble(); } });
+  $("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({exportedAt:new Date().toISOString(),solves},null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download="norcal-cubers-solves.json"; a.click(); URL.revokeObjectURL(url);
+  });
+  renderStats(); newScramble();
+})();
+</script>
 </body>
 </html>
