@@ -101,8 +101,17 @@
       return Number.isNaN(d.getTime()) ? null : d;
     }
 
+    // WCA competition dates are calendar dates, not moments in time.
+    // Parse their YYYY-MM-DD portion as a local calendar date to avoid UTC timezone shifts.
+    function competitionDate(value) {
+      if (!value) return null;
+      const match = String(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+      if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      return dateValue(value);
+    }
+
     function formatDate(start, end) {
-      const a = dateValue(start), b = dateValue(end);
+      const a = competitionDate(start), b = competitionDate(end);
       if (!a) return "Date to be announced";
       const opts = { month: "short", day: "numeric", year: "numeric" };
       if (!b || a.toDateString() === b.toDateString()) return a.toLocaleDateString(undefined, opts);
@@ -192,7 +201,7 @@
         const today = new Date();
         const end = new Date(today);
         end.setFullYear(end.getFullYear() + 1);
-        const dateString = d => d.toISOString().slice(0, 10);
+        const dateString = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
         const baseUrl = API + "?start=" + dateString(today) + "&end=" + dateString(end) + "&country_iso2=US";
         const rows = [];
         // The WCA v0 competitions endpoint returns 25 items per page.
@@ -212,7 +221,7 @@
           return { ...c, distance: distanceMiles(CENTER, { lat, lon }) };
         }).filter(c => c && c.distance <= RADIUS_MILES)
           .filter(c => !c.cancelled_at && !c.cancelledAt)
-          .sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+          .sort((a, b) => competitionDate(a.start_date) - competitionDate(b.start_date));
 
         render(nearby);
         const now = new Date();
