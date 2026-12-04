@@ -164,7 +164,7 @@
       competitions.forEach(c => {
         const [status, statusClass] = statusFor(c);
         const date = formatDate(c.start_date, c.end_date);
-        const place = [c.city, c.country_iso2 === "US" ? "California / USA" : c.country_iso2].filter(Boolean).join(", ");
+        const place = [c.city, c.country_iso2].filter(Boolean).join(", ");
         const distance = Math.round(c.distance);
         const count = getCount(c), limit = getLimit(c);
         const registration = count !== null && limit !== null ? count + " / " + limit + " competitors" : "";
@@ -199,7 +199,7 @@
         const payload = await response.json();
         const rows = normalize(payload);
         const nearby = rows.map(c => {
-          const lat = Number(c.latitude ?? c.lat), lon = Number(c.longitude ?? c.lng ?? c.lon);
+          const lat = Number(c.latitude_degrees ?? c.latitude ?? c.lat), lon = Number(c.longitude_degrees ?? c.longitude ?? c.lng ?? c.lon);
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
           return { ...c, distance: distanceMiles(CENTER, { lat, lon }) };
         }).filter(c => c && c.distance <= RADIUS_MILES)
