@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Upcoming WCA speedcubing competitions within 150 miles of Tracy, California.">
+  <meta name="description" content="Upcoming WCA speedcubing competitions in Northern California.">
   <title>Competitions · NorCal Cubers</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -165,7 +165,6 @@
         const [status, statusClass] = statusFor(c);
         const date = formatDate(c.start_date, c.end_date);
         const place = [c.city, c.country_iso2].filter(Boolean).join(", ");
-        const distance = Math.round(c.distance);
         const count = getCount(c), limit = getLimit(c);
         const registration = count !== null && limit !== null ? count + " / " + limit + " competitors" : "";
         const node = document.createElement("article");
@@ -173,7 +172,7 @@
         const id = encodeURIComponent(c.id || "");
         node.innerHTML =
           '<div><h2>' + escapeHtml(c.name || c.id || "WCA Competition") + '</h2>' +
-          '<p class="details">📅 ' + escapeHtml(date) + '<br>📍 ' + escapeHtml(place || "United States") + ' +
+          '<p class="details">📅 ' + escapeHtml(date) + '<br>📍 ' + escapeHtml(place || "United States") +
           (registration ? '<br>👥 ' + escapeHtml(registration) : "") + '</p></div>' +
           '<div class="actions"><span class="status ' + statusClass + '">' + escapeHtml(status) + '</span>' +
           '<a class="link" href="' + WCA + id + '" target="_blank" rel="noopener noreferrer">View on WCA ↗</a></div>';
@@ -193,11 +192,19 @@
         const end = new Date(today);
         end.setFullYear(end.getFullYear() + 1);
         const dateString = d => d.toISOString().slice(0, 10);
-        const url = API + "?start=" + dateString(today) + "&end=" + dateString(end) + "&country_iso2=US&per_page=100&page=1";
-        const response = await fetch(url, { headers: { "Accept": "application/json" } });
-        if (!response.ok) throw new Error("WCA returned HTTP " + response.status);
-        const payload = await response.json();
-        const rows = normalize(payload);
+        const baseUrl = API + "?start=" + dateString(today) + "&end=" + dateString(end) + "&country_iso2=US";
+        const rows = [];
+        // The WCA v0 competitions endpoint returns 25 items per page.
+        for (let page = 1; page <= 20; page++) {
+          const response = await fetch(baseUrl + "&page=" + page, {
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error("WCA returned HTTP " + response.status);
+          const pageRows = normalize(await response.json());
+          rows.push(...pageRows);
+          if (pageRows.length < 25) break;
+        }
         const nearby = rows.map(c => {
           const lat = Number(c.latitude_degrees ?? c.latitude ?? c.lat), lon = Number(c.longitude_degrees ?? c.longitude ?? c.lng ?? c.lon);
           if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
@@ -208,7 +215,7 @@
 
         render(nearby);
         const now = new Date();
-        updated.textContent = "Updated " + now.toLocaleString() + " · " + nearby.length + " nearby competition" + (nearby.length === 1 ? "" : "s") + " found.";
+        updated.textContent = "Updated " + now.toLocaleString() + " · " + nearby.length + " competition" + (nearby.length === 1 ? "" : "s") + " found.";
       } catch (error) {
         message.classList.add("empty");
         message.innerHTML = 'Could not load the WCA competition feed right now. Please try again, or open the <a href="https://www.worldcubeassociation.org/competitions?region=USA" target="_blank" rel="noopener noreferrer">official WCA competition list</a>. <span style="display:block;margin-top:8px;font-size:12px">Details: ' + escapeHtml(error.message) + '</span>';
