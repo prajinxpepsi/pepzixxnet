@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Upcoming WCA speedcubing competitions within 150 miles of Tracy, California.">
+  <title>Competitions · NorCal Cubers</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #fafafa; color: #111; }
+    header { max-width: 1000px; margin: auto; padding: 25px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 22px; font-weight: 700; letter-spacing: -.5px; color: #111; text-decoration: none; }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; }
+    nav a { color: #555; text-decoration: none; font-size: 14px; }
+    nav a:hover { color: #000; }
+    main { max-width: 1000px; margin: auto; padding: 68px 20px 100px; }
+    .eyebrow { color: #777; text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; font-weight: 700; margin-bottom: 12px; }
+    h1 { font-size: clamp(38px, 7vw, 58px); letter-spacing: -3px; margin-bottom: 12px; }
+    .intro { color: #666; line-height: 1.6; font-size: 16px; max-width: 650px; }
+    .toolbar { margin: 30px 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .scope { font-size: 13px; color: #555; background: #f0f0f0; border-radius: 999px; padding: 9px 13px; }
+    button { border: 1px solid #ddd; background: white; color: #222; border-radius: 9px; padding: 10px 14px; font-size: 13px; cursor: pointer; }
+    button:hover { border-color: #999; }
+    .meta { color: #888; font-size: 12px; margin: 12px 0 22px; line-height: 1.5; }
+    #message { padding: 22px; border: 1px solid #e5e5e5; border-radius: 14px; background: white; color: #666; line-height: 1.6; }
+    .list { display: grid; gap: 12px; }
+    .comp { background: white; border: 1px solid #e7e7e7; border-radius: 14px; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+    .comp h2 { font-size: 18px; letter-spacing: -.3px; margin-bottom: 7px; }
+    .details { color: #666; font-size: 13px; line-height: 1.65; }
+    .status { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #eee; color: #555; margin-bottom: 10px; }
+    .open { background: #e6f5eb; color: #176b36; }
+    .almost { background: #fff2d8; color: #855400; }
+    .full { background: #fde8e8; color: #a12626; }
+    .waitlist { background: #eee9ff; color: #5b3a9b; }
+    .closed { background: #eee; color: #666; }
+    .upcoming { background: #e8f0ff; color: #2854a3; }
+    .check { background: #f0f0f0; color: #555; }
+    .actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    .link { color: #111; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .link:hover { text-decoration: underline; }
+    .empty { text-align: center; }
+    footer { max-width: 1000px; margin: auto; padding: 30px 20px; color: #999; font-size: 13px; }
+    @media (max-width: 620px) {
+      header { align-items: flex-start; flex-direction: column; gap: 15px; }
+      main { padding-top: 48px; }
+      .comp { grid-template-columns: 1fr; }
+      .actions { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">NorCal Cubers</a>
+    <nav>
+      <a href="timer.html">Timers</a>
+      <a href="comps.html">Comps</a>
+      <a href="tools.html">Tools</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="eyebrow">Find your next comp</div>
+    <h1>Upcoming competitions.</h1>
+    <p class="intro">WCA competitions within about 150 miles of Tracy, California. Check each WCA page for the official registration details before making plans.</p>
+
+    <div class="toolbar">
+      <span class="scope">📍 Tracy, CA · 150-mile radius · United States</span>
+      <button id="refresh" type="button">↻ Refresh competitions</button>
+    </div>
+    <p class="meta" id="updated">Loading competition data…</p>
+    <div id="message" role="status">Getting upcoming competitions from the WCA…</div>
+    <section class="list" id="competitions" aria-live="polite"></section>
+    <p class="meta">Competition listings are sourced from the WCA public API. That dataset is updated periodically, not continuously. Registration status is estimated from available public fields; the official WCA competition page is the source of truth for open spots, waitlists, fees, and registration requirements.</p>
+  </main>
+
+  <footer>NorCal Cubers · just for fun</footer>
+
+  <script>
+    const API = "https://www.worldcubeassociation.org/api/v0/competitions";
+    const WCA = "https://www.worldcubeassociation.org/competitions/";
+    const CENTER = { lat: 37.7397, lon: -121.4252 }; // Tracy, California
+    const RADIUS_MILES = 150;
+    const list = document.getElementById("competitions");
+    const message = document.getElementById("message");
+    const updated = document.getElementById("updated");
+    const refreshButton = document.getElementById("refresh");
+
+    function distanceMiles(a, b) {
+      const rad = n => n * Math.PI / 180;
+      const dLat = rad(b.lat - a.lat);
+      const dLon = rad(b.lon - a.lon);
+      const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      return 3958.8 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+
+    function dateValue(value) {
+      if (!value) return null;
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDate(start, end) {
+      const a = dateValue(start), b = dateValue(end);
+      if (!a) return "Date to be announced";
+      const opts = { month: "short", day: "numeric", year: "numeric" };
+      if (!b || a.toDateString() === b.toDateString()) return a.toLocaleDateString(undefined, opts);
+      if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
+        return a.toLocaleDateString(undefined, { month: "short" }) + " " + a.getDate() + "–" + b.getDate() + ", " + a.getFullYear();
+      }
+      return a.toLocaleDateString(undefined, opts) + " – " + b.toLocaleDateString(undefined, opts);
+    }
+
+    function getCount(c) {
+      const candidates = [c.number_of_competitors, c.competitor_count, c.registered_competitors, c.competitors_count];
+      const value = candidates.find(v => Number.isFinite(Number(v)));
+      return value === undefined ? null : Number(value);
+    }
+
+    function getLimit(c) {
+      const candidates = [c.competitor_limit, c.competitorLimit];
+      const value = candidates.find(v => Number.isFinite(Number(v)) && Number(v) > 0);
+      return value === undefined ? null : Number(value);
+    }
+
+    function statusFor(c) {
+      const now = new Date();
+      const opens = dateValue(c.registration_open || c.registration_open_at || c.registrationOpen);
+      const closes = dateValue(c.registration_close || c.registration_close_at || c.registrationClose);
+      const count = getCount(c), limit = getLimit(c);
+      const registrationText = String(c.registration_status || c.registrationStatus || "").toLowerCase();
+
+      if (/wait.?list|waiting/.test(registrationText)) return ["Waitlist", "waitlist"];
+      if (limit !== null && count !== null && count >= limit) return ["Full", "full"];
+      if (closes && now > closes) return ["Registration closed", "closed"];
+      if (opens && now < opens) return ["Registration not open yet", "upcoming"];
+      if (opens && (!closes || now <= closes)) {
+        if (limit !== null && count !== null && count / limit >= 0.9) return ["Almost full", "almost"];
+        return ["Registration open", "open"];
+      }
+      return ["Check WCA for status", "check"];
+    }
+
+    function normalize(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && Array.isArray(payload.data)) return payload.data;
+      if (payload && Array.isArray(payload.items)) return payload.items;
+      if (payload && Array.isArray(payload.competitions)) return payload.competitions;
+      return [];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function render(competitions) {
+      list.innerHTML = "";
+      if (!competitions.length) {
+        message.classList.add("empty");
+        message.textContent = "No upcoming competitions with location coordinates were found within 150 miles. Try the official WCA competition list to check for newly announced events.";
+        return;
+      }
+      message.hidden = true;
+      competitions.forEach(c => {
+        const [status, statusClass] = statusFor(c);
+        const date = formatDate(c.start_date, c.end_date);
+        const place = [c.city, c.country_iso2 === "US" ? "California / USA" : c.country_iso2].filter(Boolean).join(", ");
+        const distance = Math.round(c.distance);
+        const count = getCount(c), limit = getLimit(c);
+        const registration = count !== null && limit !== null ? count + " / " + limit + " competitors" : "";
+        const node = document.createElement("article");
+        node.className = "comp";
+        const id = encodeURIComponent(c.id || "");
+        node.innerHTML =
+          '<div><h2>' + escapeHtml(c.name || c.id || "WCA Competition") + '</h2>' +
+          '<p class="details">📅 ' + escapeHtml(date) + '<br>📍 ' + escapeHtml(place || "United States") + ' · about ' + distance + ' miles away' +
+          (registration ? '<br>👥 ' + escapeHtml(registration) : "") + '</p></div>' +
+          '<div class="actions"><span class="status ' + statusClass + '">' + escapeHtml(status) + '</span>' +
+          '<a class="link" href="' + WCA + id + '" target="_blank" rel="noopener noreferrer">View on WCA ↗</a></div>';
+        list.appendChild(node);
+      });
+    }
+
+    async function loadCompetitions() {
+      refreshButton.disabled = true;
+      refreshButton.textContent = "Loading…";
+      message.hidden = false;
+      message.classList.remove("empty");
+      message.textContent = "Getting upcoming competitions from the WCA…";
+      list.innerHTML = "";
+      try {
+        const today = new Date();
+        const end = new Date(today);
+        end.setFullYear(end.getFullYear() + 1);
+        const dateString = d => d.toISOString().slice(0, 10);
+        const url = API + "?start=" + dateString(today) + "&end=" + dateString(end) + "&country_iso2=US&per_page=100&page=1";
+        const response = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error("WCA returned HTTP " + response.status);
+        const payload = await response.json();
+        const rows = normalize(payload);
+        const nearby = rows.map(c => {
+          const lat = Number(c.latitude ?? c.lat), lon = Number(c.longitude ?? c.lng ?? c.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+          return { ...c, distance: distanceMiles(CENTER, { lat, lon }) };
+        }).filter(c => c && c.distance <= RADIUS_MILES)
+          .filter(c => !c.cancelled_at && !c.cancelledAt)
+          .sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+
+        render(nearby);
+        const now = new Date();
+        updated.textContent = "Updated " + now.toLocaleString() + " · " + nearby.length + " nearby competition" + (nearby.length === 1 ? "" : "s") + " found.";
+      } catch (error) {
+        message.classList.add("empty");
+        message.innerHTML = 'Could not load the WCA competition feed right now. Please try again, or open the <a href="https://www.worldcubeassociation.org/competitions?region=USA" target="_blank" rel="noopener noreferrer">official WCA competition list</a>. <span style="display:block;margin-top:8px;font-size:12px">Details: ' + escapeHtml(error.message) + '</span>';
+        updated.textContent = "WCA feed unavailable.";
+      } finally {
+        refreshButton.disabled = false;
+        refreshButton.textContent = "↻ Refresh competitions";
+      }
+    }
+
+    refreshButton.addEventListener("click", loadCompetitions);
+    loadCompetitions();
+  </script>
+</body>
+</html>
